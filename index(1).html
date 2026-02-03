@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine's Heart Game</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: pink;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  h1 {
+    color: red;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 80%;
+    height: 60%;
+    border: 3px solid red;
+    border-radius: 15px;
+    background: #ffe6f0;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 50px;
+    cursor: pointer;
+    user-select: none;
+    color: purple;
+  }
+
+  #caughtMessage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 36px;
+    font-weight: bold;
+    color: darkmagenta;
+    display: none;
+    text-align: center;
+    animation: fadeInOut 5s ease-in-out forwards;
+  }
+
+  #letter {
+    display: none;
+    width: 80%;
+    padding: 20px;
+    background: #fff0f5;
+    border: 2px solid red;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    color: darkred;
+    animation: fadeIn 1s ease-in-out forwards;
+    margin-bottom: 10px;
+  }
+
+  #photo {
+    display: none;
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 2px solid red;
+    animation: fadeIn 1s ease-in-out forwards;
+  }
+
+  #nextButtonContainer {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+    animation: popIn 0.5s ease-out forwards;
+  }
+
+  #nextButton {
+    padding: 12px 25px;
+    font-size: 18px;
+    color: white;
+    background: purple;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  #nextButton:hover {
+    transform: scale(1.1);
+    background: darkmagenta;
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+
+  @keyframes popIn {
+    0% {opacity: 0; transform: scale(0);}
+    70% {transform: scale(1.2);}
+    100% {opacity: 1; transform: scale(1);}
+  }
+
+  @keyframes fadeInOut {
+    0% {opacity: 0;}
+    10% {opacity: 1;}
+    90% {opacity: 1;}
+    100% {opacity: 0;}
+  }
+</style>
+</head>
+<body>
+
+<h1>Valentine's Heart Catch Game 💖</h1>
+
+<!-- Background music -->
+<audio id="bgMusic" src="14.mp3" autoplay loop></audio>
+
+<div id="gameArea"></div>
+
+<!-- Temporary message -->
+<div id="caughtMessage">You caught all my heart! 💜</div>
+
+<div id="letter">
+  <h2>💌 A Love Letter for You Krizz 💌</h2>
+  <p>
+    Handang madapa, basta ikaw ang lupa.<br>
+    Your smile turns my gray skies blue,<br>
+    Every moment shines because of you.<br>
+    My heart whispers, soft and true,<br>
+    Forever and always, I choose you.❤️
+  </p>
+</div>
+
+<div id="nextButtonContainer">
+  <button id="nextButton">Go to Next Surprise 💖</button>
+</div>
+
+<script>
+const gameArea = document.getElementById('gameArea');
+const letter = document.getElementById('letter');
+const bgMusic = document.getElementById('bgMusic');
+const caughtMessage = document.getElementById('caughtMessage');
+const totalHearts = 10; // 10 hearts
+let collected = 0;
+let hearts = [];
+
+// Function to create a heart at random position with random movement
+function createHeart() {
+  const heart = document.createElement('div');
+  heart.classList.add('heart');
+  heart.textContent = '💜'; // purple heart emoji
+
+  const size = 40 + Math.random() * 20;
+  heart.style.fontSize = size + 'px';
+
+  let x = Math.random() * (gameArea.clientWidth - size);
+  let y = Math.random() * (gameArea.clientHeight - size);
+
+  heart.style.left = x + 'px';
+  heart.style.top = y + 'px';
+
+  // Random movement speed
+  let dx = (Math.random() - 0.5) * 4;
+  let dy = (Math.random() - 0.5) * 4;
+
+  heart.addEventListener('click', () => {
+    heart.remove();
+    collected++;
+    if (collected === totalHearts) {
+      showCaughtMessage();
+    }
+  });
+
+  gameArea.appendChild(heart);
+  hearts.push({el: heart, x, y, dx, dy, size});
+}
+
+// Animate hearts movement
+function moveHearts() {
+  hearts.forEach(h => {
+    h.x += h.dx;
+    h.y += h.dy;
+
+    if (h.x <= 0 || h.x >= gameArea.clientWidth - h.size) h.dx *= -1;
+    if (h.y <= 0 || h.y >= gameArea.clientHeight - h.size) h.dy *= -1;
+
+    h.el.style.left = h.x + 'px';
+    h.el.style.top = h.y + 'px';
+  });
+  requestAnimationFrame(moveHearts);
+}
+
+// Show the temporary "caught all hearts" message for 5 seconds
+function showCaughtMessage() {
+  caughtMessage.style.display = 'block';
+
+  setTimeout(() => {
+    caughtMessage.style.display = 'none';
+    showLetterAndPhoto();
+  }, 5000); // lasts 5 seconds
+}
+
+// Show the love letter, photo, and next button
+function showLetterAndPhoto() {
+  letter.style.display = 'block';
+
+  const photo = document.createElement('img');
+  photo.src = 'r.jfif'; // your photo file
+  photo.id = 'photo';
+  photo.style.left = (gameArea.clientWidth / 2 - 100) + 'px';
+  photo.style.top = (gameArea.clientHeight / 2 - 100) + 'px';
+  photo.style.display = 'block';
+  gameArea.appendChild(photo);
+
+  const nextButtonContainer = document.getElementById('nextButtonContainer');
+  nextButtonContainer.style.display = 'block';
+
+  const nextButton = document.getElementById('nextButton');
+  nextButton.addEventListener('click', () => {
+    window.location.href = 'index(2).html';
+  });
+}
+
+// Initialize hearts
+for (let i = 0; i < totalHearts; i++) createHeart();
+moveHearts();
+</script>
+
+</body>
+</html>

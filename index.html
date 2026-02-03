@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine? ❤️</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', cursive;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  color: white;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
+  padding-bottom: 100px;
+}
+
+.box {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 40px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+  max-width: 420px;
+  position: relative;
+  z-index: 2;
+}
+
+h1 { 
+  margin-bottom: 20px; 
+  font-size: 2.3em; 
+}
+
+.buttons { 
+  margin-top: 30px; 
+  position: relative; 
+  height: 100px; 
+}
+
+button {
+  padding: 15px 30px;
+  border: none;
+  border-radius: 30px;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: 0.3s;
+  position: absolute;
+}
+
+#yesBtn {
+  background: #ff4d6d;
+  color: white;
+  left: 20px;
+  top: 40px;
+  transform: scale(1);
+}
+
+#noBtn {
+  background: #fff;
+  color: #ff4d6d;
+  right: 20px;
+  top: 40px;
+  transform: scale(1);
+}
+
+.letter {
+  display: none;
+  margin-top: 25px;
+  padding: 25px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(255,182,193,0.9), rgba(255,105,180,0.9));
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  border: 2px solid #ff4d6d;
+  color: #000;
+  font-size: 1.1em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+#gameButtonContainer {
+  display: none;
+  margin-top: 20px;
+  animation: popIn 0.5s ease-out forwards;
+}
+
+#gameButtonContainer a button {
+  padding: 12px 25px;
+  font-size: 1em;
+  border-radius: 20px;
+  border: none;
+  background: purple;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
+
+#gameButtonContainer a button:hover {
+  transform: scale(1.1);
+  background: darkmagenta;
+}
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 24px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="box">
+    <h1>Will you be my Valentine, <span id="herName"></span>? 💘</h1>
+
+    <div class="buttons">
+      <button id="yesBtn" onclick="yesClicked()">YES 💖</button>
+      <button id="noBtn" onmouseover="moveNo()" onclick="noClicked()">NO 💔</button>
+    </div>
+
+    <div class="letter" id="loveLetter">
+      <h2>My Baby 💕</h2>
+      <p>
+        Thank you for choosing me, <strong><span id="herName2"></span></strong>.<br><br>
+        From the moment you came into my life, everything felt warmer, brighter, and more meaningful.<br><br>
+        I promise to love you in all the simple days and even more on the hard ones.<br>
+        You are my favorite person, today and always.<br><br>
+        Happy Valentine’s Day ❤️
+      </p>
+
+      <!-- Button linking to index(1).html -->
+      <div id="gameButtonContainer">
+        <a href="index(1).html">
+          <button>💌 Play Our Special Game 💌</button>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<audio id="bgMusic" src="music.mp3"></audio>
+
+<script>
+const HER_NAME = "Krizha Audrey C. Antiller";
+document.getElementById("herName").textContent = HER_NAME;
+document.getElementById("herName2").textContent = HER_NAME;
+
+let yesScale = 1;
+let noScale = 1;
+let noHoverCount = 0;
+let noRotation = 0;
+
+function moveNo() {
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+
+  noHoverCount++;
+
+  noScale -= 0.03;
+  if (noScale < 0.3) noScale = 0.3;
+
+  if (noHoverCount >= 4 && noHoverCount < 6) {
+    noRotation += Math.random() * 30 - 15;
+  }
+
+  noBtn.style.transform = `scale(${noScale}) rotate(${noRotation}deg)`;
+
+  const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+  if (noHoverCount < 4) {
+    noBtn.style.left = (Math.random() * maxX * 0.3) + "px";
+    noBtn.style.top = (Math.random() * maxY * 0.3) + "px";
+  } else if (noHoverCount < 6) {
+    noBtn.style.left = (Math.random() * maxX) + "px";
+    noBtn.style.top = (Math.random() * maxY) + "px";
+  } else {
+    noBtn.textContent = "Okay fine 😤";
+    noBtn.style.background = "#ff4d6d";
+    noBtn.style.color = "#fff";
+    noBtn.onmouseover = null;
+    noBtn.onclick = yesClicked;
+  }
+
+  yesScale += 0.05;
+  yesBtn.style.transform = `scale(${yesScale})`;
+}
+
+function noClicked() {
+  if (noHoverCount >= 6) {
+    yesClicked();
+  }
+}
+
+function yesClicked() {
+  document.getElementById("loveLetter").style.display = "block";
+  document.getElementById("noBtn").style.display = "none";
+  document.getElementById("bgMusic").play();
+  document.getElementById("gameButtonContainer").style.display = "block";
+  createHearts();
+}
+
+function createHearts() {
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💗";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 7000);
+  }, 300);
+}
+</script>
+
+</body>
+</html>
